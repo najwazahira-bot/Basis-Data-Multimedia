@@ -1,0 +1,39 @@
+import cv2
+import numpy as np
+import sys
+
+def ekstrak_fitur(nama_file):
+    gambar = cv2.imread(nama_file)
+    if gambar is None:
+        print("Gagal membaca", nama_file, "- pastikan file ada di folder ini.")
+        sys.exit()
+
+    gambar = cv2.resize(gambar, (256, 256))
+    hsv = cv2.cvtColor(gambar, cv2.COLOR_BGR2HSV)
+    hist = cv2.calcHist(
+        [hsv], [0, 1, 2], None,
+        [8, 8, 8], [0, 180, 0, 256, 0, 256]
+    )
+    fitur = hist.flatten()
+    return fitur / fitur.sum()
+
+def cosine_similarity(a, b):
+    penyebut = np.linalg.norm(a) * np.linalg.norm(b)
+    if penyebut == 0:
+        return 0.0
+    return float(np.dot(a, b) / penyebut)
+
+pasangan = [
+    ("bunga1.jpeg", "bunga2.jpeg"),
+    ("bunga1.jpeg", "bunga3.jpeg"),
+    ("bunga2.jpeg", "bunga3.jpeg"),
+]
+
+fitur = {}
+
+for nama in ["bunga1.jpeg", "bunga2.jpeg", "bunga3.jpeg"]:
+    fitur[nama] = ekstrak_fitur(nama)
+
+for nama1, nama2 in pasangan:
+    skor = cosine_similarity(fitur[nama1], fitur[nama2])
+    print(f"{nama1} vs {nama2}: {skor:.4f} ({skor * 100:.2f}%)")
