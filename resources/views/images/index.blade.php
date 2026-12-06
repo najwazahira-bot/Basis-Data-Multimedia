@@ -1,106 +1,64 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Gambar</title>
-    <style>
-        body {
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 1100px;
-            margin: 32px auto;
-            padding: 0 16px;
-        }
+@extends('layouts.app')
 
-        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; vertical-align: top; }
-        th { background: #f3f3f3; }
-        img { width: 100px; height: 75px; object-fit: cover; }
-        .message { margin: 12px 0; padding: 10px; background: #e8f5e9; }
-        .message.error { background: #ffebee; }
-        .actions { display: flex; gap: 8px; align-items: center; }
-        .actions form { margin: 0; }
-        button, .button { padding: 7px 10px; cursor: pointer; }
-    </style>
-</head>
-<body>
-    <h1>Daftar Gambar</h1>
+@section('title', 'Galeri Foto | Rosette')
 
-    @if (session('success'))
-        <div class="message">{{ session('success') }}</div>
-    @endif
-
-    @if (session('error'))
-        <div class="message error">{{ session('error') }}</div>
-    @endif
-
-    @if ($errors->any())
-        <div class="message error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
+@section('content')
+    <section class="page-heading">
+        <div>
+            <div class="eyebrow">Koleksi visual</div>
+            <h1>Galeri gambar</h1>
+            <p>Kumpulan gambar tersimpan, dirapikan dalam satu ruang yang mudah dijelajahi.</p>
         </div>
-    @endif
+        <div class="heading-actions">
+            <form action="{{ route('images.reindex') }}" method="POST">
+                @csrf
+                <button class="button-secondary" type="submit"><span aria-hidden="true">↻</span> Reindex fitur</button>
+            </form>
+            <a class="button-primary" href="{{ route('images.create') }}"><span aria-hidden="true">+</span> Tambah foto</a>
+        </div>
+    </section>
 
-    <div class="actions">
-        <form action="{{ route('images.reindex') }}" method="POST">
-            @csrf
-            <button type="submit">Reindex Fitur</button>
-        </form>
-
-        <a class="button" href="{{ route('images.create') }}">+ Tambah Gambar</a>
-        <a class="button" href="{{ route('images.search.form') }}">Cari Gambar</a>
+    <div class="gallery-toolbar">
+        <strong>{{ $images->count() }} foto tersimpan</strong>
+        <a class="button-quiet" href="{{ route('images.search.form') }}"><span aria-hidden="true">⌕</span> Cari gambar serupa</a>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>Gambar</th>
-                <th>Nama</th>
-                <th>Deskripsi</th>
-                <th>Status Fitur</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($images as $image)
-                <tr>
-                    <td>{{ $loop->iteration }}</td>
-                    <td>
-                        <img src="{{ asset('storage/' . $image->image_path) }}"
-                             alt="{{ $image->name }}">
-                    </td>
-                    <td>{{ $image->name }}</td>
-                    <td>{{ $image->description }}</td>
-                    <td>
+    <section class="gallery-grid" aria-label="Koleksi gambar">
+        @forelse ($images as $image)
+            <article class="photo-card">
+                <a class="photo-frame" href="{{ route('images.show', $image) }}">
+                    <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $image->name }}" loading="lazy">
+                </a>
+                <div class="photo-meta">
+                    <h2>{{ $image->name }}</h2>
+                    <p>{{ $image->description ?: 'Belum ada deskripsi untuk gambar ini.' }}</p>
+                </div>
+                <div class="photo-footer">
+                    <span class="feature-count">
                         @if (is_array($image->features))
                             {{ count($image->features) }} fitur
                         @else
-                            Belum ada
+                            Belum diindeks
                         @endif
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <a href="{{ route('images.show', $image) }}">Detail</a>
-                            <a href="{{ route('images.edit', $image) }}">Edit</a>
-
-                            <form action="{{ route('images.destroy', $image) }}"
-                                  method="POST"
-                                  onsubmit="return confirm('Yakin ingin menghapus gambar ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit">Hapus</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6">Belum ada gambar.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-</body>
-</html>
+                    </span>
+                    <div class="card-actions">
+                        <a class="button-quiet" href="{{ route('images.show', $image) }}">Detail</a>
+                        <a class="button-quiet" href="{{ route('images.edit', $image) }}">Edit</a>
+                        <form action="{{ route('images.destroy', $image) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus gambar ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" aria-label="Hapus {{ $image->name }}">Hapus</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        @empty
+            <div class="empty-state">
+                <div class="empty-symbol" aria-hidden="true">✳</div>
+                <h2>Belum ada foto di galeri</h2>
+                <p>Tambahkan gambar pertama untuk mulai membangun koleksi visual Anda.</p>
+                <a class="button-primary" href="{{ route('images.create') }}">Tambah foto pertama</a>
+            </div>
+        @endforelse
+    </section>
+@endsection

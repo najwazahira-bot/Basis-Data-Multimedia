@@ -1,43 +1,45 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hasil Pencarian</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 1100px; margin: 32px auto; padding: 0 16px; }
-        .query img { width: 180px; max-height: 180px; object-fit: contain; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-top: 20px; }
-        .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px; }
-        .card img { width: 100%; height: 150px; object-fit: cover; }
-    </style>
-</head>
-<body>
-    <h1>Hasil Pencarian Gambar</h1>
+@extends('layouts.app')
 
-    <p><a href="{{ route('images.search.form') }}">Cari gambar lain</a> |
-       <a href="{{ route('images.index') }}">Kembali ke daftar</a></p>
+@section('title', 'Hasil Pencarian | Rosette')
 
-    <div class="query">
-        <h2>Gambar yang dicari</h2>
-        <img src="{{ $queryPreview }}" alt="Gambar query">
+@section('content')
+    <section class="page-heading">
+        <div>
+            <div class="eyebrow">Hasil pencarian visual</div>
+            <h1>Gambar yang mirip</h1>
+            <p>Hasil koleksi diurutkan berdasarkan kedekatan visual dengan foto referensi.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="button-secondary" href="{{ route('images.search.form') }}">Cari foto lain</a>
+            <a class="button-primary" href="{{ route('images.index') }}">Kembali ke galeri</a>
+        </div>
+    </section>
+
+    <div class="results-query">
+        <img src="{{ $queryPreview }}" alt="Foto yang digunakan sebagai referensi">
+        <div><strong>Foto referensi</strong><span>Dasar pencocokan untuk hasil di bawah</span></div>
     </div>
 
-    <h2>10 gambar paling mirip</h2>
-
-    <div class="grid">
+    <div class="gallery-toolbar"><strong>10 gambar paling mirip</strong><span>{{ count($results) }} hasil</span></div>
+    <section class="results-grid" aria-label="Hasil pencarian">
         @forelse ($results as $result)
-            <div class="card">
-                <img src="{{ asset('storage/' . $result['image']->image_path) }}"
-                     alt="{{ $result['image']->name }}">
-                <h3>{{ $result['image']->name }}</h3>
-                <p>{{ $result['image']->description }}</p>
-                <p>Skor: {{ number_format($result['score'] * 100, 2) }}%</p>
-                <p>{{ $result['label'] }}</p>
-            </div>
+            <article class="result-card">
+                <img src="{{ asset('storage/' . $result['image']->image_path) }}" alt="{{ $result['image']->name }}" loading="lazy">
+                <div class="result-body">
+                    <h2>{{ $result['image']->name }}</h2>
+                    <p>{{ $result['image']->description ?: 'Tidak ada deskripsi.' }}</p>
+                    <div class="result-score">
+                        <span class="score-badge">{{ number_format($result['score'] * 100, 2) }}%</span>
+                        <span class="similarity-label">{{ $result['label'] }}</span>
+                    </div>
+                </div>
+            </article>
         @empty
-            <p>Belum ada gambar di database yang memiliki fitur.</p>
+            <div class="empty-state">
+                <div class="empty-symbol" aria-hidden="true">⌕</div>
+                <h2>Belum ada hasil untuk ditampilkan</h2>
+                <p>Belum ada gambar di database yang memiliki fitur.</p>
+            </div>
         @endforelse
-    </div>
-</body>
-</html>
+    </section>
+@endsection

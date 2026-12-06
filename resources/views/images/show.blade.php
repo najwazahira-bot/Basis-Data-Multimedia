@@ -1,41 +1,32 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detail Gambar</title>
-    <style>
-        body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; }
-        img { max-width: 500px; width: 100%; height: auto; }
-        .card { border: 1px solid #ddd; padding: 18px; border-radius: 6px; }
-        .feature-sample { overflow-wrap: anywhere; color: #b00050; }
-        .button { display: inline-block; margin-top: 16px; padding: 8px 12px; background: #ddd; color: #222; text-decoration: none; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <img src="{{ asset('storage/' . $image->image_path) }}"
-             alt="{{ $image->name }}">
+@extends('layouts.app')
 
-        <h1>{{ $image->name }}</h1>
-        <p>{{ $image->description ?: 'Tidak ada deskripsi.' }}</p>
-        <p>Lokasi file: <code>storage/{{ $image->image_path }}</code></p>
+@section('title', $image->name . ' | Rosette')
 
-        @if (is_array($image->features))
-            <p><strong>Jumlah fitur:</strong> {{ count($image->features) }}</p>
-            <p><strong>10 fitur pertama:</strong></p>
-            <code class="feature-sample">
-                {{ implode(', ', array_slice($image->features, 0, 10)) }} …
-            </code>
-        @else
-            <p style="color: #b00000">
-                Fitur belum diekstrak. Kembali ke daftar, lalu klik “Reindex Fitur”.
-            </p>
-        @endif
-
-        <p>
-            <a class="button" href="{{ route('images.index') }}">Kembali ke daftar</a>
-        </p>
+@section('content')
+    <div class="eyebrow">Detail koleksi</div>
+    <div class="content-panel detail-layout" style="margin-top: 14px">
+        <img class="detail-image" src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $image->name }}">
+        <div class="detail-copy">
+            <h1>{{ $image->name }}</h1>
+            <p class="description">{{ $image->description ?: 'Tidak ada deskripsi.' }}</p>
+            <div class="detail-stat">
+                <strong>Status fitur</strong><br>
+                @if (is_array($image->features))
+                    {{ count($image->features) }} fitur berhasil diekstrak
+                @else
+                    Fitur belum diekstrak. Kembali ke galeri, lalu jalankan Reindex fitur.
+                @endif
+            </div>
+            @if (is_array($image->features))
+                <div class="detail-stat">
+                    <strong>10 fitur pertama</strong>
+                    <code class="feature-sample">{{ implode(', ', array_slice($image->features, 0, 10)) }} …</code>
+                </div>
+            @endif
+            <div class="detail-actions">
+                <a class="button-primary" href="{{ route('images.edit', $image) }}">Edit foto</a>
+                <a class="button-secondary" href="{{ route('images.index') }}">Kembali ke galeri</a>
+            </div>
+        </div>
     </div>
-</body>
-</html>
+@endsection
